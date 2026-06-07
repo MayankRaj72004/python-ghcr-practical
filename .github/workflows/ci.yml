@@ -1,0 +1,31 @@
+name: Python CI
+
+on:
+    push:
+
+jobs:
+    build:
+
+        runs-on: ubuntu-latest
+
+        permissions:
+            contents: read
+            packages: write
+
+        steps:
+
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-python@v5
+
+              with:
+                python-version: "3.11"
+                
+            - run: python test.py
+            
+            - run: |
+                echo "${{secrets.GITHUB_TOKEN}}" | docker login ghcr.io -u ${{github.actor}} --password-stdin
+            
+            - run: docker build -t ghcr.io/mayankraj72004/python-sum-app:latest .
+
+            - run: docker push ghcr.io/mayankraj72004/python-sum-app:latest
